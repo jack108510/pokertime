@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokerLingo — Learn Poker Like a Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --green: #2ecc71; --green-dark: #27ae60; --gold: #f1c40f; --gold-dark: #f39c12;
+  --blue: #3498db; --purple: #9b59b6; --red: #e74c3c; --orange: #e67e22;
+  --bg: #0a0e1a; --card: #131830; --card2: #1a2040; --text: #ecf0f1; --text2: #8b95a8;
+}
+body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
+
+/* ===== SCREENS ===== */
+.screen { display:none; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; }
+
+/* ===== LANDING ===== */
+#landing {
+  background: linear-gradient(135deg, #0a0e1a 0%, #1a1040 50%, #0a2a1a 100%);
+  align-items:center; justify-content:center; text-align:center; padding:20px;
+}
+.hero-emoji { font-size:80px; margin-bottom:16px; animation: bounce 2s infinite; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+.hero-title { font-size:clamp(36px,8vw,56px); font-weight:900; background:linear-gradient(135deg,var(--green),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent; margin-bottom:8px; }
+.hero-sub { font-size:clamp(16px,3vw,20px); color:var(--text2); margin-bottom:32px; max-width:400px; }
+.hero-stats { display:flex; gap:24px; margin-bottom:40px; }
+.stat { text-align:center; }
+.stat-num { font-size:24px; font-weight:800; color:var(--green); }
+.stat-label { font-size:12px; color:var(--text2); }
+.btn-start {
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff; border:none; padding:18px 48px; border-radius:16px;
+  font-size:18px; font-weight:700; cursor:pointer; transition:all .3s;
+  box-shadow:0 8px 32px rgba(46,204,113,.3);
+}
+.btn-start:hover { transform:translateY(-2px); box-shadow:0 12px 40px rgba(46,204,113,.5); }
+.hero-footer { margin-top:24px; font-size:13px; color:var(--text2); }
+
+/* ===== HOME ===== */
+#home { padding:16px; max-width:480px; margin:0 auto; }
+.home-header { display:flex; justify-content:space-between; align-items:center; padding:12px 0; }
+.streak-badge { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#ff6b35,#ff9500); padding:8px 16px; border-radius:12px; font-weight:700; font-size:14px; }
+.xp-badge { display:flex; align-items:center; gap:6px; font-weight:600; color:var(--gold); }
+.xp-bar-wrap { background:#1a2040; border-radius:20px; height:12px; margin:8px 0 24px; overflow:hidden; }
+.xp-bar { height:100%; background:linear-gradient(90deg,var(--green),var(--gold)); border-radius:20px; transition:width .5s; }
+.xp-label { font-size:12px; color:var(--text2); text-align:center; }
+
+.level-section { margin-bottom:24px; }
+.level-title { font-size:18px; font-weight:700; margin-bottom:12px; }
+.level-progress { display:flex; gap:4px; margin-bottom:16px; }
+.level-dot { width:100%; height:8px; border-radius:4px; background:#1a2040; }
+.level-dot.done { background:var(--green); }
+.level-dot.current { background:linear-gradient(90deg,var(--green),var(--gold)); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+
+.lessons { display:flex; flex-direction:column; gap:12px; }
+.lesson-card {
+  display:flex; align-items:center; gap:16px; background:var(--card);
+  border-radius:16px; padding:16px; cursor:pointer; transition:all .3s;
+  border:2px solid transparent;
+}
+.lesson-card:hover { transform:translateY(-2px); border-color:var(--green); }
+.lesson-card.locked { opacity:.4; cursor:not-allowed; }
+.lesson-card.locked:hover { transform:none; border-color:transparent; }
+.lesson-card.done { border-color:var(--green-dark); }
+.lesson-icon { font-size:36px; width:56px; height:56px; display:flex; align-items:center; justify-content:center; background:var(--card2); border-radius:14px; }
+.lesson-info { flex:1; }
+.lesson-name { font-weight:700; font-size:15px; margin-bottom:2px; }
+.lesson-desc { font-size:12px; color:var(--text2); }
+.lesson-xp { font-size:13px; font-weight:600; color:var(--gold); }
+.lesson-check { font-size:24px; }
+
+/* ===== LESSON ===== */
+#lesson { max-width:480px; margin:0 auto; padding:16px; }
+.lesson-progress { display:flex; gap:4px; margin-bottom:24px; }
+.prog-bar { height:8px; flex:1; border-radius:4px; background:#1a2040; overflow:hidden; }
+.prog-fill { height:100%; background:var(--green); border-radius:4px; transition:width .4s; }
+.question-area { text-align:center; margin-bottom:32px; }
+.q-number { font-size:13px; color:var(--text2); margin-bottom:8px; }
+.q-text { font-size:22px; font-weight:800; line-height:1.3; }
+.q-cards { display:flex; justify-content:center; gap:8px; margin:20px 0; flex-wrap:wrap; }
+.mini-card {
+  width:52px; height:72px; background:white; border-radius:8px;
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+  font-weight:700; box-shadow:0 2px 8px rgba(0,0,0,.3); position:relative;
+}
+.mini-card .suit { position:absolute; bottom:4px; font-size:14px; }
+.mini-card.red { color:#e74c3c; }
+.mini-card.black { color:#2c3e50; }
+
+.options { display:flex; flex-direction:column; gap:10px; margin-bottom:24px; }
+.option-btn {
+  background:var(--card); border:2px solid var(--card2); border-radius:14px;
+  padding:16px 20px; font-size:16px; font-weight:600; color:var(--text);
+  cursor:pointer; transition:all .3s; text-align:center;
+}
+.option-btn:hover { border-color:var(--green); background:var(--card2); }
+.option-btn.correct { border-color:var(--green); background:rgba(46,204,113,.15); color:var(--green); }
+.option-btn.wrong { border-color:var(--red); background:rgba(231,76,60,.15); color:var(--red); }
+.option-btn:disabled { cursor:not-allowed; }
+
+.feedback {
+  text-align:center; padding:16px; border-radius:14px; margin-bottom:16px;
+  font-weight:600; display:none;
+}
+.feedback.show { display:block; }
+.feedback.correct { background:rgba(46,204,113,.1); color:var(--green); }
+.feedback.wrong { background:rgba(231,76,60,.1); color:var(--red); }
+
+.btn-next {
+  width:100%; padding:16px; border:none; border-radius:14px;
+  font-size:16px; font-weight:700; cursor:pointer; transition:all .3s;
+  background:var(--card2); color:var(--text2);
+}
+.btn-next.ready { background:linear-gradient(135deg,var(--green),var(--green-dark)); color:#fff; box-shadow:0 4px 16px rgba(46,204,113,.3); }
+
+/* ===== COMPLETE ===== */
+#complete { align-items:center; justify-content:center; text-align:center; padding:24px; }
+.comp-emoji { font-size:80px; animation:bounce 1s; }
+.comp-title { font-size:32px; font-weight:900; color:var(--green); margin:16px 0 8px; }
+.comp-xp { font-size:20px; color:var(--gold); font-weight:700; margin-bottom:24px; }
+.comp-stats { display:flex; gap:24px; margin-bottom:32px; }
+.comp-stat { text-align:center; }
+.comp-stat-val { font-size:24px; font-weight:800; }
+.comp-stat-lbl { font-size:12px; color:var(--text2); }
+.comp-bar { width:200px; height:16px; background:#1a2040; border-radius:10px; overflow:hidden; margin:8px auto 24px; }
+.comp-bar-fill { height:100%; background:linear-gradient(90deg,var(--green),var(--gold)); border-radius:10px; transition:width 1s; }
+.btn-home {
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff; border:none; padding:16px 40px; border-radius:14px;
+  font-size:16px; font-weight:700; cursor:pointer;
+}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; background:var(--card);
+  border-top:1px solid #1a2040; display:flex; justify-content:space-around;
+  padding:10px 0 max(10px, env(safe-area-inset-bottom));
+}
+.nav-item { text-align:center; cursor:pointer; opacity:.5; transition:all .3s; }
+.nav-item.active { opacity:1; }
+.nav-item .emoji { font-size:24px; }
+.nav-item .label { font-size:10px; margin-top:2px; }
+
+/* ===== PARTICLES ===== */
+.xp-particle {
+  position:fixed; font-size:18px; font-weight:800; color:var(--gold);
+  pointer-events:none; animation:floatUp 1s forwards; z-index:999;
+}
+@keyframes floatUp { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-60px)} }
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing" class="screen active">
+  <div class="hero-emoji">♠️♥️</div>
+  <h1 class="hero-title">PokerLingo</h1>
+  <p class="hero-sub">Learn poker in 5 minutes a day. Fun drills, real skills, zero boredom.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">100K+</div><div class="stat-label">Players</div></div>
+    <div class="stat"><div class="stat-num">500+</div><div class="stat-label">Drills</div></div>
+    <div class="stat"><div class="stat-num">4.9★</div><div class="stat-label">Rating</div></div>
+  </div>
+  <button class="btn-start" onclick="startApp()">Start Learning — It's Free</button>
+  <p class="hero-footer">No credit card • 5 min/day • Actually fun</p>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="home-header">
+    <div class="streak-badge">🔥 0 day streak</div>
+    <div class="xp-badge">⭐ <span id="totalXp">0</span> XP</div>
+  </div>
+  <div class="xp-bar-wrap"><div class="xp-bar" id="homeXpBar" style="width:0%"></div></div>
+  <div class="xp-label"><span id="xpNeeded">50</span> XP to Level 2</div>
+
+  <div class="level-section">
+    <div class="level-title">🐟 Fish Level 1</div>
+    <div class="level-progress">
+      <div class="level-dot done"></div>
+      <div class="level-dot done"></div>
+      <div class="level-dot current"></div>
+      <div class="level-dot"></div>
+      <div class="level-dot"></div>
+    </div>
+  </div>
+
+  <div class="lessons">
+    <div class="lesson-card done" onclick="showScreen('lesson')">
+      <div class="lesson-icon">🃏</div>
+      <div class="lesson-info">
+        <div class="lesson-name">Card Values</div>
+        <div class="lesson-desc">Learn what beats what</div>
+      </div>
+      <div class="lesson-check">✅</div>
+    </div>
+    <div class="lesson-card" onclick="startLesson('hand-rankings')">
+      <div class="lesson-icon">🏆</div>
+      <div class="lesson-info">
+        <div class="lesson-name">Hand Rankings</div>
+        <div class="lesson-desc">Pair, flush, or full house?</div>
+      </div>
+      <div class="lesson-xp">+50 XP</div>
+    </div>
+    <div class="lesson-card locked">
+      <div class="lesson-icon">💰</div>
+      <div class="lesson-info">
+        <div class="lesson-name">Pot Odds Basics</div>
+        <div class="lesson-desc">Is the call worth it?</div>
+      </div>
+      <div class="lesson-xp" style="color:var(--text2)">🔒</div>
+    </div>
+    <div class="lesson-card locked">
+      <div class="lesson-icon">🧠</div>
+      <div class="lesson-info">
+        <div class="lesson-name">Position Power</div>
+        <div class="lesson-desc">Why seat matters</div>
+      </div>
+      <div class="lesson-xp" style="color:var(--text2)">🔒</div>
+    </div>
+    <div class="lesson-card locked">
+      <div class="lesson-icon">🎭</div>
+      <div class="lesson-info">
+        <div class="lesson-name">Bluffing 101</div>
+        <div class="lesson-desc">The art of the steal</div>
+      </div>
+      <div class="lesson-xp" style="color:var(--text2)">🔒</div>
+    </div>
+  </div>
+
+  <div style="height:80px"></div>
+  <div class="bottom-nav">
+    <div class="nav-item active"><div class="emoji">🏠</div><div class="label">Learn</div></div>
+    <div class="nav-item"><div class="emoji">📊</div><div class="label">Stats</div></div>
+    <div class="nav-item"><div class="emoji">🏆</div><div class="label">Rank</div></div>
+    <div class="nav-item"><div class="emoji">👤</div><div class="label">Profile</div></div>
+  </div>
+</div>
+
+<!-- LESSON -->
+<div id="lesson" class="screen">
+  <div class="lesson-progress" id="lessonProgress"></div>
+  <div class="question-area">
+    <div class="q-number" id="qNumber">Question 1 of 5</div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-cards" id="qCards"></div>
+  </div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="btn-next" id="btnNext" onclick="nextQuestion()" disabled>Check Answer</button>
+  <div style="height:20px"></div>
+</div>
+
+<!-- COMPLETE -->
+<div id="complete" class="screen">
+  <div class="comp-emoji">🎉</div>
+  <div class="comp-title">Lesson Complete!</div>
+  <div class="comp-xp">+<span id="compXp">0</span> XP</div>
+  <div class="comp-stats">
+    <div class="comp-stat"><div class="comp-stat-val" style="color:var(--green)" id="compCorrect">0</div><div class="comp-stat-lbl">Correct</div></div>
+    <div class="comp-stat"><div class="comp-stat-val" style="color:var(--gold)" id="compAccuracy">0%</div><div class="comp-stat-lbl">Accuracy</div></div>
+    <div class="comp-stat"><div class="comp-stat-val" style="color:var(--blue)" id="compTime">0s</div><div class="comp-stat-lbl">Time</div></div>
+  </div>
+  <div class="comp-bar"><div class="comp-bar-fill" id="compBar" style="width:0%"></div></div>
+  <button class="btn-home" onclick="showScreen('home')">Continue</button>
+</div>
+
+<script>
+let state = { xp:0, level:1, streak:0, currentQ:0, correct:0, startTime:0, selected:null };
+
+const lessons = {
+  'hand-rankings': {
+    title: 'Hand Rankings',
+    questions: [
+      {
+        text: 'Which hand is stronger?',
+        cards: [
+          [{v:'A',s:'♠',c:'black'},{v:'A',s:'♥',c:'red'},{v:'K',s:'♦',c:'red'},{v:'K',s:'♣',c:'black'},{v:'7',s:'♠',c:'black'}],
+          [{v:'K',s:'♠',c:'black'},{v:'K',s:'♥',c:'red'},{v:'Q',s:'♦',c:'red'},{v:'J',s:'♣',c:'black'},{v:'10',s:'♠',c:'black'}]
+        ],
+        options: ['Two Pair (Aces & Kings)','Two Pair (Kings & Queens)'],
+        answer: 0,
+        explain: 'Two Aces beat Two Kings! When both have two pair, the highest pair wins.'
+      },
+      {
+        text: 'What hand is this?',
+        cards: [[{v:'5',s:'♥',c:'red'},{v:'6',s:'♥',c:'red'},{v:'7',s:'♥',c:'red'},{v:'8',s:'♥',c:'red'},{v:'9',s:'♥',c:'red'}]],
+        options: ['Flush','Straight Flush','Straight'],
+        answer: 1,
+        explain: 'Five consecutive cards of the same suit = Straight Flush! One of the best hands possible.'
+      },
+      {
+        text: 'Which hand wins?',
+        cards: [
+          [{v:'Q',s:'♠',c:'black'},{v:'Q',s:'♥',c:'red'},{v:'Q',s:'♦',c:'red'},{v:'3',s:'♣',c:'black'},{v:'8',s:'♠',c:'black'}],
+          [{v:'J',s:'♠',c:'black'},{v:'J',s:'♥',c:'red'},{v:'J',s:'♦',c:'red'},{v:'A',s:'♣',c:'black'},{v:'9',s:'♠',c:'black'}]
+        ],
+        options: ['Three Queens','Three Jacks'],
+        answer: 0,
+        explain: 'Three Queens beats Three Jacks. When both have three of a kind, the higher trips win.'
+      },
+      {
+        text: 'What beats a Full House?',
+        cards: [],
+        options: ['Straight','Four of a Kind','Flush'],
+        answer: 1,
+        explain: 'Four of a Kind beats Full House! Only a Straight Flush or Royal Flush beats Four of a Kind.'
+      },
+      {
+        text: 'What hand is this?',
+        cards: [[{v:'A',s:'♠',c:'black'},{v:'K',s:'♠',c:'black'},{v:'Q',s:'♠',c:'black'},{v:'J',s:'♠',c:'black'},{v:'10',s:'♠',c:'black'}]],
+        options: ['Straight Flush','Royal Flush','Ace-High Flush'],
+        answer: 1,
+        explain: 'A-K-Q-J-10 all same suit = Royal Flush! The unbeatable hand. You\'ll see this maybe once in your life.'
+      }
+    ]
+  }
+};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'home') updateHome();
+}
+
+function startApp() { showScreen('home'); }
+
+function updateHome() {
+  document.getElementById('totalXp').textContent = state.xp;
+  const needed = state.level * 50;
+  const progress = Math.min((state.xp % needed) / needed * 100, 100);
+  document.getElementById('homeXpBar').style.width = progress + '%';
+  document.getElementById('xpNeeded').textContent = needed - (state.xp % needed);
+}
+
+function startLesson(id) {
+  state.currentQ = 0; state.correct = 0; state.startTime = Date.now(); state.selected = null;
+  showScreen('lesson');
+  loadQuestion(id);
+}
+
+function loadQuestion(id) {
+  const lesson = lessons[id];
+  const q = lesson.questions[state.currentQ];
+  const total = lesson.questions.length;
+
+  // Progress bars
+  const progHtml = Array.from({length:total}, (_,i) =>
+    `<div class="prog-bar"><div class="prog-fill" style="width:${i < state.currentQ ? 100 : 0}%"></div></div>`
+  ).join('');
+  document.getElementById('lessonProgress').innerHTML = progHtml;
+
+  document.getElementById('qNumber').textContent = `Question ${state.currentQ+1} of ${total}`;
+  document.getElementById('qText').textContent = q.text;
+
+  // Cards
+  let cardsHtml = '';
+  if (q.cards.length === 2) {
+    cardsHtml = '<div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center">';
+    q.cards.forEach(hand => {
+      cardsHtml += '<div style="display:flex;gap:4px">';
+      hand.forEach(c => { cardsHtml += `<div class="mini-card ${c.c}">${c.v}<span class="suit">${c.s}</span></div>`; });
+      cardsHtml += '</div>';
+    });
+    cardsHtml += '</div>';
+  } else if (q.cards.length === 1) {
+    cardsHtml = '<div style="display:flex;gap:4px;justify-content:center">';
+    q.cards[0].forEach(c => { cardsHtml += `<div class="mini-card ${c.c}">${c.v}<span class="suit">${c.s}</span></div>`; });
+    cardsHtml += '</div>';
+  }
+  document.getElementById('qCards').innerHTML = cardsHtml;
+
+  // Options
+  let optHtml = '';
+  q.options.forEach((opt, i) => {
+    optHtml += `<button class="option-btn" id="opt${i}" onclick="selectOption(${i})">${opt}</button>`;
+  });
+  document.getElementById('options').innerHTML = optHtml;
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  const btn = document.getElementById('btnNext');
+  btn.textContent = 'Check Answer';
+  btn.disabled = true;
+  btn.className = 'btn-next';
+  state.selected = null;
+}
+
+function selectOption(i) {
+  if (state.selected !== null) return;
+  state.selected = i;
+  document.querySelectorAll('.option-btn').forEach(b => b.style.opacity = '.5');
+  document.getElementById('opt'+i).style.opacity = '1';
+  document.getElementById('opt'+i).style.borderColor = 'var(--blue)';
+  const btn = document.getElementById('btnNext');
+  btn.disabled = false;
+  btn.className = 'btn-next ready';
+  btn.textContent = 'Check Answer';
+}
+
+function nextQuestion() {
+  const id = 'hand-rankings';
+  const lesson = lessons[id];
+  const q = lesson.questions[state.currentQ];
+
+  if (document.getElementById('btnNext').textContent === 'Continue') {
+    state.currentQ++;
+    if (state.currentQ >= lesson.questions.length) {
+      showComplete(); return;
+    }
+    loadQuestion(id); return;
+  }
+
+  // Check answer
+  const correct = state.selected === q.answer;
+  if (correct) state.correct++;
+
+  document.getElementById('opt'+q.answer).className = 'option-btn correct';
+  if (!correct && state.selected !== null) {
+    document.getElementById('opt'+state.selected).className = 'option-btn wrong';
+  }
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (correct ? 'correct' : 'wrong');
+  fb.textContent = (correct ? '✅ ' : '❌ ') + q.explain;
+
+  if (correct) spawnParticles();
+
+  const btn = document.getElementById('btnNext');
+  btn.textContent = 'Continue';
+  btn.className = 'btn-next ready';
+}
+
+function spawnParticles() {
+  for (let i = 0; i < 5; i++) {
+    const p = document.createElement('div');
+    p.className = 'xp-particle';
+    p.textContent = '+10';
+    p.style.left = (40 + Math.random()*20) + '%';
+    p.style.top = '50%';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+}
+
+function showComplete() {
+  const earned = state.correct * 10;
+  state.xp += earned;
+  showScreen('complete');
+  document.getElementById('compXp').textContent = earned;
+  document.getElementById('compCorrect').textContent = state.correct + '/5';
+  document.getElementById('compAccuracy').textContent = Math.round(state.correct/5*100) + '%';
+  document.getElementById('compTime').textContent = Math.round((Date.now()-state.startTime)/1000) + 's';
+  setTimeout(() => {
+    document.getElementById('compBar').style.width = Math.round(state.correct/5*100) + '%';
+  }, 200);
+}
+</script>
+</body>
+</html>
