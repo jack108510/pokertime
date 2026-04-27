@@ -12,9 +12,14 @@ body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--dark);o
 .screen{display:none;min-height:100vh;max-width:480px;margin:0 auto;position:relative}.screen.active{display:flex;flex-direction:column}
 .felt-bg{background:repeating-linear-gradient(45deg,transparent,transparent 2px,rgba(0,0,0,.012) 2px,rgba(0,0,0,.012) 4px),repeating-linear-gradient(-45deg,transparent,transparent 2px,rgba(0,0,0,.012) 2px,rgba(0,0,0,.012) 4px),var(--cream)}
 .top-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--card);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:20}
-.tb{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px;cursor:pointer;padding:4px 10px;border-radius:10px}.tb:active{transform:scale(.93)}
-.chip{display:inline-flex;width:20px;height:20px;border-radius:50%;border:2.5px solid;font-weight:900;font-size:9px;align-items:center;justify-content:center}
-.chip-r{border-color:#dc2626;color:#dc2626;background:#fee2e2}.chip-g{border-color:#d4a800;color:#d4a800;background:#fff8dc}
+.tb{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;cursor:pointer;padding:4px 10px;border-radius:10px}.tb:active{transform:scale(.93)}
+/* Real poker chips */
+.pokerchip{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-weight:900;font-size:8px;position:relative;border:3px dashed rgba(255,255,255,.4);box-shadow:0 2px 0 rgba(0,0,0,.2),inset 0 0 0 1px rgba(255,255,255,.2)}
+.pokerchip::after{content:'';position:absolute;inset:2px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3)}
+.pokerchip-r{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+.pokerchip-g{background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff}
+.pokerchip-b{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
+.pokerchip-k{background:linear-gradient(135deg,#1a1a2e,#0f172a);color:#fff}
 .bnav{display:flex;justify-content:space-around;padding:6px 0 max(6px,env(safe-area-inset-bottom));background:var(--card);border-top:2px solid var(--border);position:sticky;bottom:0;z-index:20}
 .nb{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:4px 16px;transition:.2s}
 .nb.act .nb-i{filter:invert(39%) sepia(85%) saturate(500%) hue-rotate(88deg) brightness(95%)}.nb .nb-i{font-size:24px;height:28px;display:flex;align-items:center;justify-content:center;filter:grayscale(1) opacity(.3)}.nb.act .nb-l{color:var(--felt)}
@@ -132,15 +137,98 @@ body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--dark);o
 <button class="fbtn" style="margin-top:8px" onclick="document.getElementById('dp').classList.remove('sh')">LET'S PLAY!</button>
 </div></div>
 <div id="home" class="screen felt-bg">
-<div class="top-bar"><div class="tb" onclick="showStreak()"><span>🔥</span><span id="tS">0</span></div><div class="tb"><span class="chip chip-g">C</span><span id="tC">250</span></div><div class="tb"><span class="chip chip-r">♥</span><span id="tL">5</span></div></div>
+<div class="top-bar"><div class="tb" onclick="showStreak()"><span>🔥</span><span id="tS">0</span></div><div class="tb"><span class="pokerchip pokerchip-g">$</span><span id="tC">250</span></div><div class="tb"><span class="pokerchip pokerchip-r">♥</span><span id="tL">5</span></div></div>
 <div class="mb"><span class="mf2">🃏</span>Ready to hit the tables? Pick a lesson!</div>
 <div class="ms2"><div class="mi" id="mn"></div></div>
 <div class="bnav">
-<div class="nb act"><div class="nb-i">🂠</div><div class="nb-l">Learn</div></div>
-<div class="nb"><div class="nb-i">🎯</div><div class="nb-l">Practice</div></div>
-<div class="nb"><div class="nb-i">🏆</div><div class="nb-l">Rank</div></div>
-<div class="nb"><div class="nb-i">👤</div><div class="nb-l">Profile</div></div>
+<div class="nb act" onclick="switchTab('learn')"><div class="nb-i">🂠</div><div class="nb-l">Learn</div></div>
+<div class="nb" onclick="switchTab('practice')"><div class="nb-i">🎯</div><div class="nb-l">Practice</div></div>
+<div class="nb" onclick="switchTab('rank')"><div class="nb-i">🏆</div><div class="nb-l">Rank</div></div>
+<div class="nb" onclick="switchTab('profile')"><div class="nb-i">👤</div><div class="nb-l">Profile</div></div>
 </div></div>
+
+<!-- PRACTICE -->
+<div id="practice" class="screen felt-bg">
+<div class="top-bar"><div class="tb"><span>🎯</span><span>Practice</span></div><div class="tb"><span class="pokerchip pokerchip-g">$</span><span>250</span></div></div>
+<div style="flex:1;padding:20px;overflow-y:auto">
+  <div style="text-align:center;margin-bottom:24px"><div style="font-size:48px;margin-bottom:8px">⚡</div><h2 style="font-size:22px;font-weight:900">Quick Fire</h2><p style="font-size:13px;color:var(--mid);margin-top:4px">Random questions from all lessons</p></div>
+  <div style="background:var(--card);border-radius:16px;padding:20px;margin-bottom:16px;border:2px solid var(--border)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-weight:800">Best Streak</span><span style="font-size:24px;font-weight:900;color:var(--gold)">0</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-weight:800">Questions Today</span><span style="font-size:24px;font-weight:900;color:var(--felt)">0</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:800">Accuracy</span><span style="font-size:24px;font-weight:900;color:var(--green)">--</span></div>
+  </div>
+  <button class="fbtn" onclick="startPractice()">START PRACTICE 🃏</button>
+  <div style="margin-top:24px"><h3 style="font-size:16px;font-weight:800;margin-bottom:12px">Drill by Topic</h3><div style="display:flex;flex-direction:column;gap:8px" id="drillList"></div></div>
+</div>
+<div class="bnav">
+<div class="nb" onclick="switchTab('learn')"><div class="nb-i">🂠</div><div class="nb-l">Learn</div></div>
+<div class="nb act"><div class="nb-i">🎯</div><div class="nb-l">Practice</div></div>
+<div class="nb" onclick="switchTab('rank')"><div class="nb-i">🏆</div><div class="nb-l">Rank</div></div>
+<div class="nb" onclick="switchTab('profile')"><div class="nb-i">👤</div><div class="nb-l">Profile</div></div>
+</div></div>
+
+<!-- RANK -->
+<div id="rank" class="screen felt-bg">
+<div class="top-bar"><div class="tb"><span>🏆</span><span>Rankings</span></div><div class="tb"><span class="pokerchip pokerchip-g">$</span><span>250</span></div></div>
+<div style="flex:1;padding:20px;overflow-y:auto">
+  <div style="text-align:center;margin-bottom:24px"><div style="font-size:48px;margin-bottom:8px">🏆</div><h2 style="font-size:22px;font-weight:900">Leaderboard</h2></div>
+  <div style="background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px;border:2px solid var(--border)">
+    <div style="text-align:center;padding:12px;background:linear-gradient(135deg,var(--felt),var(--green));border-radius:12px;margin-bottom:16px">
+      <div style="font-size:13px;color:rgba(255,255,255,.6);font-weight:700">YOUR RANK</div>
+      <div style="font-size:36px;font-weight:900;color:var(--gold)">#42</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.5)">of 100,847 players</div>
+    </div>
+    <div style="display:flex;justify-content:space-around;text-align:center">
+      <div><div style="font-size:20px;font-weight:900;color:var(--gold)" id="rChips">0</div><div style="font-size:10px;font-weight:700;color:var(--gray)">CHIPS</div></div>
+      <div><div style="font-size:20px;font-weight:900;color:var(--green)" id="rLessons">0</div><div style="font-size:10px;font-weight:700;color:var(--gray)">LESSONS</div></div>
+      <div><div style="font-size:20px;font-weight:900;color:var(--orange)">🔥 <span id="rStreak">0</span></div><div style="font-size:10px;font-weight:700;color:var(--gray)">STREAK</div></div>
+    </div>
+  </div>
+  <h3 style="font-size:16px;font-weight:800;margin-bottom:12px">Top Players</h3>
+  <div style="background:var(--card);border-radius:14px;border:2px solid var(--border);overflow:hidden">
+    <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);background:#fff8dc"><span style="font-size:20px;margin-right:10px">🥇</span><span style="flex:1;font-weight:700">PokerShark99</span><span style="font-weight:800;color:var(--gold)">12,450</span></div>
+    <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)"><span style="font-size:20px;margin-right:10px">🥈</span><span style="flex:1;font-weight:700">AceHigh_Pro</span><span style="font-weight:800;color:var(--gray)">11,280</span></div>
+    <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)"><span style="font-size:20px;margin-right:10px">🥉</span><span style="flex:1;font-weight:700">RiverRat</span><span style="font-weight:800;color:#cd7f32">9,870</span></div>
+    <div style="display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border)"><span style="font-size:14px;margin-right:14px;font-weight:800;color:var(--gray);width:20px;text-align:center">4</span><span style="flex:1;font-weight:700">FlushKing</span><span style="font-weight:800">8,340</span></div>
+    <div style="display:flex;align-items:center;padding:12px 16px;background:#e8f5e9"><span style="font-size:14px;margin-right:14px;font-weight:800;color:var(--felt);width:20px;text-align:center">42</span><span style="flex:1;font-weight:800;color:var(--felt)">You 🃏</span><span style="font-weight:800;color:var(--felt)" id="rChips2">0</span></div>
+  </div>
+</div>
+<div class="bnav">
+<div class="nb" onclick="switchTab('learn')"><div class="nb-i">🂠</div><div class="nb-l">Learn</div></div>
+<div class="nb" onclick="switchTab('practice')"><div class="nb-i">🎯</div><div class="nb-l">Practice</div></div>
+<div class="nb act"><div class="nb-i">🏆</div><div class="nb-l">Rank</div></div>
+<div class="nb" onclick="switchTab('profile')"><div class="nb-i">👤</div><div class="nb-l">Profile</div></div>
+</div></div>
+
+<!-- PROFILE -->
+<div id="profile" class="screen felt-bg">
+<div class="top-bar"><div class="tb"><span>👤</span><span>Profile</span></div><div class="tb"><span class="pokerchip pokerchip-g">$</span><span>250</span></div></div>
+<div style="flex:1;padding:20px;overflow-y:auto">
+  <div style="text-align:center;margin-bottom:24px"><div style="font-size:64px;margin-bottom:8px">🃏</div><h2 style="font-size:22px;font-weight:900">Jack Wilde</h2><div style="display:inline-block;background:var(--felt);color:#fff;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;margin-top:4px">🐟 Beginner's Table</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px">
+    <div style="background:var(--card);padding:14px;border-radius:14px;text-align:center;border:2px solid var(--border)"><div style="font-size:24px;font-weight:900;color:var(--gold)" id="pChips">0</div><div style="font-size:10px;font-weight:700;color:var(--gray)">CHIPS</div></div>
+    <div style="background:var(--card);padding:14px;border-radius:14px;text-align:center;border:2px solid var(--border)"><div style="font-size:24px;font-weight:900;color:var(--green)" id="pLessons">0</div><div style="font-size:10px;font-weight:700;color:var(--gray)">LESSONS</div></div>
+    <div style="background:var(--card);padding:14px;border-radius:14px;text-align:center;border:2px solid var(--border)"><div style="font-size:24px;font-weight:900;color:var(--orange)">🔥 <span id="pStreak">0</span></div><div style="font-size:10px;font-weight:700;color:var(--gray)">STREAK</div></div>
+  </div>
+  <h3 style="font-size:16px;font-weight:800;margin-bottom:12px">Achievements</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px">
+    <div style="background:var(--card);padding:12px;border-radius:14px;text-align:center;border:2px solid var(--border)"><div style="font-size:28px">🎓</div><div style="font-size:10px;font-weight:700">First Lesson</div></div>
+    <div style="background:var(--card);padding:12px;border-radius:14px;text-align:center;border:2px solid var(--border);opacity:.3"><div style="font-size:28px">🔥</div><div style="font-size:10px;font-weight:700">7-Day Streak</div></div>
+    <div style="background:var(--card);padding:12px;border-radius:14px;text-align:center;border:2px solid var(--border);opacity:.3"><div style="font-size:28px">💯</div><div style="font-size:10px;font-weight:700">Perfect Score</div></div>
+    <div style="background:var(--card);padding:12px;border-radius:14px;text-align:center;border:2px solid var(--border);opacity:.3"><div style="font-size:28px">🦈</div><div style="font-size:10px;font-weight:700">Shark Level</div></div>
+    <div style="background:var(--card);padding:12px;border-radius:14px;text-align:center;border:2px solid var(--border);opacity:.3"><div style="font-size:28px">💰</div><div style="font-size:10px;font-weight:700">1K Chips</div></div>
+    <div style="background:var(--card);padding:12px;border-radius:14px;text-align:center;border:2px solid var(--border);opacity:.3"><div style="font-size:28px">♠</div><div style="font-size:10px;font-weight:700">All Done</div></div>
+  </div>
+  <h3 style="font-size:16px;font-weight:800;margin-bottom:12px">Lesson Progress</h3>
+  <div style="background:var(--card);border-radius:14px;border:2px solid var(--border);padding:16px" id="progressList"></div>
+</div>
+<div class="bnav">
+<div class="nb" onclick="switchTab('learn')"><div class="nb-i">🂠</div><div class="nb-l">Learn</div></div>
+<div class="nb" onclick="switchTab('practice')"><div class="nb-i">🎯</div><div class="nb-l">Practice</div></div>
+<div class="nb" onclick="switchTab('rank')"><div class="nb-i">🏆</div><div class="nb-l">Rank</div></div>
+<div class="nb act"><div class="nb-i">👤</div><div class="nb-l">Profile</div></div>
+</div></div>
+
 <div id="lesson" class="screen">
 <div class="lt2"><div class="lx" onclick="quitL()">✕</div><div class="lbw"><div class="lbf" id="lbar"></div></div><div class="lcs" id="lch"></div></div>
 <div class="lb" id="lbd"></div>
@@ -311,11 +399,29 @@ function buildMap(){
   });
   el.innerHTML=h;
 }
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='profile')updateProfile();if(id==='rank')updateRank();if(id==='practice')buildDrills()}
+function switchTab(tab){const map={learn:'home',practice:'practice',rank:'rank',profile:'profile'};showScreen(map[tab])}
 function startApp(){buildMap();showScreen('home');setTimeout(()=>document.getElementById('dp').classList.add('sh'),600)}
+function updateProfile(){
+  const lessons=Object.keys(G.completed).length;
+  document.getElementById('pChips').textContent=G.chips;
+  document.getElementById('pLessons').textContent=lessons;
+  document.getElementById('pStreak').textContent=G.streak;
+  let html='';MAP.forEach(sec=>{sec.ls.forEach(l=>{const dn=G.completed[l.id];html+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;${dn?'':'border-bottom:1px solid var(--border)'}"><span style="font-size:20px">${dn?'✅':'⬜'}</span><span style="flex:1;font-weight:700;font-size:13px">${l.n}</span><span style="font-size:12px;color:${dn?'var(--green)':'var(--gray)'};font-weight:700">${dn?'Complete':l.q+' Qs'}</span></div>`})});
+  document.getElementById('progressList').innerHTML=html;
+}
+function updateRank(){
+  document.getElementById('rChips').textContent=G.chips;document.getElementById('rLessons').textContent=Object.keys(G.completed).length;document.getElementById('rStreak').textContent=G.streak;
+  document.getElementById('rChips2').textContent=G.chips;
+}
+function buildDrills(){
+  let html='';MAP.forEach(sec=>{sec.ls.forEach(l=>{if(L[l.id])html+=`<div style="background:var(--card);padding:14px 16px;border-radius:14px;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px" onclick="startL('${l.id}')"><span style="font-size:24px">${l.ic}</span><div style="flex:1"><div style="font-weight:700;font-size:14px">${l.n}</div><div style="font-size:11px;color:var(--gray)">${l.q} questions</div></div><span style="color:var(--felt);font-weight:800;font-size:13px">Play →</span></div>`})});
+  document.getElementById('drillList').innerHTML=html;
+}
+function startPractice(){const allIds=Object.keys(L);const id=allIds[Math.floor(Math.random()*allIds.length)];startL(id)}
 function showStreak(){document.getElementById('sbg').classList.add('sh');document.getElementById('spp').classList.add('sh');document.getElementById('spn').textContent=G.streak}
 function closeStreak(){document.getElementById('sbg').classList.remove('sh');document.getElementById('spp').classList.remove('sh')}
-function renderL(n){let h='';for(let i=0;i<3;i++)h+=`<span class="chip chip-r" style="opacity:${i<n?1:.15};transform:scale(${i<n?1:.7})">♥</span>`;document.getElementById('lch').innerHTML=h}
+function renderL(n){let h='';for(let i=0;i<3;i++)h+=`<span class="pokerchip pokerchip-r" style="width:22px;height:22px;opacity:${i<n?1:.15};transform:scale(${i<n?1:.7})">♥</span>`;document.getElementById('lch').innerHTML=h}
 function startL(id){if(!L[id])return;G.lesson=id;G.q=0;G.correct=0;G.lives=3;G.sel=null;G.done=false;G.t0=Date.now();G.mSel=null;G.mMatched=[];showScreen('lesson');renderL(3);loadQ()}
 function cH(c){return `<div class="pcd ${c.c}"><span>${c.v}</span><span class="ps">${c.s}</span></div>`}
 function hH(h){return h.map(c=>cH(c)).join('')}
