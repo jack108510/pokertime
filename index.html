@@ -402,8 +402,7 @@ const SYMBOLS={'card-values':'A♠','hand-rankings':'♛','pot-odds':'÷','posit
 
 function buildMap(){
   const el=document.getElementById('mn');let h='',totalIdx=0;
-  // Wider zigzag offsets — big swings left and right
-  const offsets=[0,-60,55,-40,50,-65,60,-30,10,-55,65,-35,45,-60,25];
+  const offsets=[0,-55,50,-35,45,-60,55,-25,10,-50,60,-30,40,-55,20];
   const allLessons=[];
   MAP.forEach(sec=>sec.ls.forEach(l=>allLessons.push(l)));
   
@@ -415,7 +414,7 @@ function buildMap(){
       const off=offsets[totalIdx%offsets.length];
       const sym=SYMBOLS[l.id]||'?';
       
-      // Road segment BEFORE this node (connecting from previous)
+      // Road segment BEFORE this node
       if(totalIdx>0){
         const prevOff=offsets[(totalIdx-1)%offsets.length];
         const midX=240;
@@ -424,16 +423,14 @@ function buildMap(){
         const roadColor=done?'#4ade80':'#d4d0c8';
         const edgeColor=done?'#16a34a':'#c4bfb4';
         
-        h+=`<div style="height:24px;width:100%;position:relative">`;
-        h+=`<svg style="width:100%;height:100%;overflow:visible" viewBox="0 0 480 24" preserveAspectRatio="none">`;
-        // Outer edge
-        h+=`<path d="M${px},12 C${px+(cx-px)*.4},3 ${px+(cx-px)*.6},21 ${cx},12" stroke="${edgeColor}" stroke-width="16" fill="none" stroke-linecap="round"/>`;
-        // Road fill
-        h+=`<path d="M${px},12 C${px+(cx-px)*.4},3 ${px+(cx-px)*.6},21 ${cx},12" stroke="${roadColor}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
-        // Dotted center line
-        h+=`<path d="M${px},12 C${px+(cx-px)*.4},3 ${px+(cx-px)*.6},21 ${cx},12" stroke="${done?'#15803d':'#b0a898'}" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="3 5"/>`;
-        // Connection dot at previous node junction
-        h+=`<circle cx="${px}" cy="12" r="5" fill="${done?'#4ade80':'#d4d0c8'}" stroke="${done?'#16a34a':'#c4bfb4'}" stroke-width="2"/>`;
+        h+=`<div style="height:48px;width:100%;position:relative">`;
+        h+=`<svg style="width:100%;height:100%;overflow:visible" viewBox="0 0 480 48" preserveAspectRatio="none">`;
+        // Big vertical S-curve — mostly vertical with horizontal shift
+        const cpY1=8, cpY2=40;
+        h+=`<path d="M${px},0 C${px},${cpY1} ${cx},${cpY2} ${cx},48" stroke="${edgeColor}" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+        h+=`<path d="M${px},0 C${px},${cpY1} ${cx},${cpY2} ${cx},48" stroke="${roadColor}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+        h+=`<path d="M${px},0 C${px},${cpY1} ${cx},${cpY2} ${cx},48" stroke="${done?'#15803d':'#b0a898'}" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="3 5"/>`;
+        h+=`<circle cx="${px}" cy="2" r="5" fill="${done?'#4ade80':'#d4d0c8'}" stroke="${done?'#16a34a':'#c4bfb4'}" stroke-width="2"/>`;
         h+=`</svg></div>`;
       }
       
