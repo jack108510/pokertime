@@ -6,533 +6,597 @@
 <title>PokerLingo — Learn Poker Like a Game</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --green:#58cc02;--green-dark:#46a302;--green-light:#d7ffb8;
-  --blue:#1cb0f6;--blue-dark:#1899d6;--blue-light:#ddf4ff;
-  --red:#ff4b4b;--red-dark:#ea2b2b;--red-light:#ffdfe0;
-  --gold:#ffc800;--gold-dark:#e0a800;--gold-light:#fff4cc;
-  --purple:#ce82ff;--purple-dark:#a855f7;
-  --orange:#ff9600;--orange-dark:#e08600;
-  --bg:#f0f0f0;--white:#ffffff;--dark:#3c3c3c;--gray:#afafaf;
-  --border:#e5e5e5;
+  --green:#58cc02;--green-dark:#46a302;--green-bg:#d7ffb8;
+  --blue:#1cb0f6;--blue-dark:#1899d6;--blue-bg:#ddf4ff;
+  --red:#ff4b4b;--red-dark:#ea2b2b;--red-bg:#ffdfe0;
+  --gold:#ffc800;--gold-dark:#e0a800;--gold-bg:#fff4cc;
+  --purple:#ce82ff;--purple-dark:#a855f7;--purple-bg:#f3e5ff;
+  --orange:#ff9600;--orange-dark:#e08600;--orange-bg:#fff3e0;
+  --bg:#f0f0f0;--white:#ffffff;--dark:#3c3c3c;--mid:#777;--gray:#afafaf;
+  --border:#e5e5e5;--shadow:0 2px 0 rgba(0,0,0,.06);
 }
-body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--dark);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--dark);overflow-x:hidden}
 .screen{display:none;min-height:100vh;max-width:480px;margin:0 auto;position:relative}
 .screen.active{display:flex;flex-direction:column}
 
-/* TOP BAR */
-.top-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--white);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:10}
-.top-bar-item{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
-.heart-icon{color:var(--red);font-size:20px}
-.streak-flame{font-size:20px}
-.gem-diamond{color:var(--blue);font-size:18px}
+/* ===== TOP BAR ===== */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--white);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:20}
+.tb-item{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px;cursor:pointer;padding:4px 8px;border-radius:8px;transition:.2s}
+.tb-item:hover{background:var(--bg)}
+.tb-item:active{transform:scale(.95)}
+.tb-icon{font-size:18px}
 
-/* XP RING */
-.xp-ring{position:relative;width:56px;height:56px}
-.xp-ring svg{transform:rotate(-90deg)}
-.xp-ring-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800}
-
-/* PATH MAP */
-.path-container{flex:1;padding:24px 0;overflow-y:auto;display:flex;flex-direction:column;align-items:center}
-.path-section{text-align:center;margin-bottom:8px}
-.path-section-title{font-size:14px;font-weight:800;color:var(--gray);text-transform:uppercase;letter-spacing:1px}
-.path-nodes{display:flex;flex-direction:column;align-items:center;gap:0;position:relative}
-.path-line{width:4px;height:28px;background:var(--border);border-radius:2px}
-.path-line.done{background:var(--green)}
-.path-node{position:relative;display:flex;flex-direction:column;align-items:center;z-index:2}
-.node-circle{
-  width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:32px;cursor:pointer;transition:all .2s;border-bottom:4px solid rgba(0,0,0,.15);
-  position:relative;
-}
-.node-circle:active{transform:scale(.92);border-bottom-width:2px}
-.node-circle.green{background:var(--green)}
-.node-circle.gold{background:var(--gold)}
-.node-circle.blue{background:var(--blue)}
-.node-circle.gray{background:var(--gray);opacity:.5;cursor:default}
-.node-circle.purple{background:var(--purple)}
-.node-circle.done::after{
-  content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
-  width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;
-  border-top:8px solid var(--green-dark);
-}
-.node-label{margin-top:8px;font-size:12px;font-weight:700;color:var(--dark);text-align:center;max-width:90px}
-.node-crown{position:absolute;top:-8px;right:-4px;font-size:20px}
-
-/* PROGRESS BAR */
-.node-progress{width:50px;height:8px;background:var(--border);border-radius:4px;margin-top:4px;overflow:hidden}
-.node-progress-fill{height:100%;background:var(--green);border-radius:4px}
-
-/* LESSON SCREEN */
-.lesson-top{display:flex;align-items:center;gap:12px;padding:16px;position:sticky;top:0;background:var(--white);z-index:10;border-bottom:2px solid var(--border)}
-.lesson-close{font-size:24px;cursor:pointer;color:var(--gray);width:32px}
-.lesson-bar-wrap{flex:1;height:16px;background:var(--border);border-radius:10px;overflow:hidden}
-.lesson-bar-fill{height:100%;background:var(--green);border-radius:10px;transition:width .4s}
-.hearts{display:flex;gap:2px}
-.heart{font-size:18px}
-.heart.lost{opacity:.2}
-
-.lesson-body{flex:1;display:flex;flex-direction:column;padding:24px 20px;overflow-y:auto}
-.lesson-prompt{text-align:center;font-size:24px;font-weight:800;margin-bottom:24px;line-height:1.3}
-.lesson-subtitle{text-align:center;font-size:14px;color:var(--gray);margin-bottom:16px}
-
-.card-display{display:flex;justify-content:center;gap:6px;margin:16px 0;flex-wrap:wrap}
-.card-hand{display:flex;gap:4px;padding:8px;background:var(--white);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.vs-text{display:flex;align-items:center;font-size:20px;font-weight:900;color:var(--gray);padding:0 12px}
-.playing-card{
-  width:44px;height:62px;background:var(--white);border-radius:6px;border:2px solid var(--border);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-weight:800;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.1);line-height:1
-}
-.playing-card .card-suit{font-size:13px;margin-top:1px}
-.playing-card.red{color:#e74c3c}
-.playing-card.black{color:#1a1a2e}
-.playing-card.highlight{border-color:var(--green);box-shadow:0 0 0 3px var(--green-light)}
-
-.answer-options{display:flex;flex-direction:column;gap:10px;margin:16px 0}
-.answer-btn{
-  padding:14px 20px;background:var(--white);border:2px solid var(--border);border-radius:12px;
-  font-size:16px;font-weight:700;font-family:'Nunito';cursor:pointer;transition:all .15s;
-  border-bottom:4px solid var(--border);color:var(--dark);text-align:left;
-}
-.answer-btn:hover{background:var(--white)}
-.answer-btn:active{border-bottom-width:2px;transform:translateY(2px)}
-.answer-btn.selected{border-color:var(--blue);background:var(--blue-light);border-bottom-color:var(--blue-dark)}
-.answer-btn.correct{border-color:var(--green);background:var(--green-light);border-bottom-color:var(--green-dark);color:var(--green-dark)}
-.answer-btn.wrong{border-color:var(--red);background:var(--red-light);border-bottom-color:var(--red-dark);color:var(--red-dark)}
-.answer-btn:disabled{cursor:default}
-
-/* BOTTOM ACTION */
-.lesson-bottom{padding:16px 20px;background:var(--white);border-top:2px solid var(--border);position:sticky;bottom:0}
-.action-btn{
-  width:100%;padding:16px;border:none;border-radius:14px;font-size:17px;font-weight:800;
-  font-family:'Nunito';cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:1px;
-}
-.action-btn.green{background:var(--green);color:var(--white);border-bottom:4px solid var(--green-dark)}
-.action-btn.green:active{border-bottom-width:2px;transform:translateY(2px)}
-.action-btn.green:disabled{background:var(--gray);border-bottom-color:#999}
-.action-btn.blue{background:var(--blue);color:var(--white);border-bottom:4px solid var(--blue-dark)}
-.action-btn.red{background:var(--red);color:var(--white);border-bottom:4px solid var(--red-dark)}
-
-/* FEEDBACK BANNER */
-.feedback-banner{
-  display:none;padding:16px 20px;position:sticky;bottom:70px;z-index:5;
-  animation:slideUp .3s;
-}
-.feedback-banner.show{display:flex;align-items:center;gap:12px}
-.feedback-banner.correct{background:var(--green-light)}
-.feedback-banner.wrong{background:var(--red-light)}
-.feedback-emoji{font-size:36px}
-.feedback-text h3{font-size:16px;font-weight:800;margin-bottom:2px}
-.feedback-text p{font-size:13px;color:#666;line-height:1.3}
-@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
-
-/* COMPLETE SCREEN */
-.complete-screen{align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--white)}
-.confetti{font-size:80px;animation:bounce .6s}
-@keyframes bounce{0%{transform:scale(0)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
-.comp-title{font-size:28px;font-weight:900;color:var(--green);margin:16px 0 4px}
-.comp-subtitle{font-size:16px;color:var(--gray);margin-bottom:24px}
-.comp-stats{display:flex;gap:20px;margin-bottom:32px}
-.comp-stat{background:var(--bg);padding:16px 20px;border-radius:14px;text-align:center}
-.comp-stat-val{font-size:24px;font-weight:900;color:var(--dark)}
-.comp-stat-lbl{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase}
-.comp-xp{font-size:20px;font-weight:800;color:var(--gold);margin-bottom:24px}
-
-/* BOTTOM NAV */
-.bottom-nav{
-  display:flex;justify-content:space-around;padding:8px 0 max(8px,env(safe-area-inset-bottom));
-  background:var(--white);border-top:2px solid var(--border);position:sticky;bottom:0;
-}
-.nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;opacity:.4;transition:.2s;padding:4px 12px}
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{display:flex;justify-content:space-around;padding:6px 0 max(6px,env(safe-area-inset-bottom));background:var(--white);border-top:2px solid var(--border);position:sticky;bottom:0;z-index:20}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;opacity:.35;transition:.2s;padding:4px 16px;border-radius:8px}
 .nav-btn.active{opacity:1}
-.nav-btn-icon{font-size:26px}
-.nav-btn-label{font-size:10px;font-weight:800;text-transform:uppercase}
+.nav-btn:active{transform:scale(.9)}
+.nav-icon{font-size:24px;height:28px;display:flex;align-items:center;justify-content:center}
+.nav-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
 
-/* LANDING */
-.landing{background:var(--white);align-items:center;justify-content:center;text-align:center;padding:32px 20px}
-.land-mascot{font-size:100px;margin-bottom:8px;animation:bounce 1s}
-.land-title{font-size:36px;font-weight:900;color:var(--dark);margin-bottom:4px}
-.land-tagline{font-size:16px;color:var(--gray);margin-bottom:32px}
-.land-features{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px;margin-bottom:32px}
-.land-feat{display:flex;align-items:center;gap:12px;background:var(--bg);padding:14px 16px;border-radius:14px;text-align:left}
-.land-feat-icon{font-size:28px;width:44px;text-align:center}
-.land-feat-text{font-size:14px;font-weight:700}
-.land-feat-sub{font-size:12px;color:var(--gray)}
-.land-cta{width:100%;max-width:360px}
+/* ===== LANDING ===== */
+.landing-bg{min-height:100vh;background:linear-gradient(180deg,#1a1040 0%,#0d2137 40%,var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;position:relative;overflow:hidden}
+.landing-bg::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 20%,rgba(206,130,255,.15) 0%,transparent 40%),radial-gradient(circle at 70% 60%,rgba(28,176,246,.1) 0%,transparent 40%);animation:aurora 8s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate(0,0)}100%{transform:translate(-2%,2%)}}
+.land-suits{font-size:40px;letter-spacing:8px;margin-bottom:8px;opacity:.6}
+.land-mascot{font-size:90px;position:relative;z-index:2;filter:drop-shadow(0 8px 24px rgba(0,0,0,.3));animation:floatM 3s ease-in-out infinite}
+@keyframes floatM{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.land-title{font-size:38px;font-weight:900;color:var(--white);position:relative;z-index:2;margin-bottom:4px}
+.land-tag{font-size:15px;color:rgba(255,255,255,.6);margin-bottom:32px;position:relative;z-index:2}
+.land-cta{width:100%;max-width:340px;position:relative;z-index:2}
+.land-or{font-size:13px;color:rgba(255,255,255,.4);margin-top:14px;position:relative;z-index:2}
+.land-stats{display:flex;gap:24px;margin-top:28px;position:relative;z-index:2}
+.land-stat{text-align:center}
+.land-stat b{display:block;font-size:18px;color:var(--white)}
+.land-stat span{font-size:11px;color:rgba(255,255,255,.4)}
 
-/* SPARKLE ANIMATION */
-.sparkle{position:fixed;pointer-events:none;z-index:999;animation:sparkleAnim .8s forwards}
-@keyframes sparkleAnim{0%{transform:scale(0) rotate(0);opacity:1}100%{transform:scale(1) rotate(180deg);opacity:0}}
+/* ===== PATH MAP ===== */
+.map-scroll{flex:1;overflow-y:auto;padding:0 0 24px;-webkit-overflow-scrolling:touch}
+.map-inner{display:flex;flex-direction:column;align-items:center;padding:32px 0 80px}
+.map-section{text-align:center;margin:24px 0 16px}
+.map-section-label{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--gray)}
+.map-section-icon{font-size:20px;display:block;margin-bottom:2px}
+
+/* SVG Path */
+.path-svg{width:80px;overflow:visible}
+
+/* Node */
+.node{display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;cursor:pointer}
+.node:active .n-circle{transform:scale(.9)}
+.n-circle{
+  width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:30px;border-bottom:5px solid rgba(0,0,0,.12);position:relative;
+  transition:transform .15s,box-shadow .3s;
+}
+.n-circle.pop{animation:nodePop .4s}
+@keyframes nodePop{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+.n-circle.green{background:var(--green);box-shadow:0 6px 0 var(--green-dark)}
+.n-circle.gold{background:var(--gold);box-shadow:0 6px 0 var(--gold-dark)}
+.n-circle.blue{background:var(--blue);box-shadow:0 6px 0 var(--blue-dark)}
+.n-circle.purple{background:var(--purple);box-shadow:0 6px 0 var(--purple-dark)}
+.n-circle.gray{background:var(--gray);box-shadow:0 6px 0 #999;opacity:.4}
+.n-circle.locked{cursor:default}
+.n-circle .check{font-size:28px;color:var(--white)}
+.n-circle .star{position:absolute;top:-6px;right:-6px;font-size:18px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.n-label{font-size:12px;font-weight:800;margin-top:10px;text-align:center;max-width:100px;color:var(--dark)}
+.n-sublabel{font-size:10px;color:var(--gray);font-weight:600}
+
+/* Connector */
+.connector{height:32px;display:flex;align-items:center;justify-content:center}
+.conn-line{width:5px;height:100%;border-radius:3px;background:var(--border)}
+.conn-line.done{background:var(--green)}
+
+/* Zigzag offsets */
+.node.left{margin-left:-50px}
+.node.right{margin-right:-50px}
+
+/* ===== DAILY POPUP ===== */
+.daily-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:24px}
+.daily-overlay.show{display:flex}
+.daily-card{background:var(--white);border-radius:20px;padding:32px 24px;text-align:center;max-width:340px;width:100%;animation:popIn .3s}
+@keyframes popIn{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.daily-card h2{font-size:22px;font-weight:900;margin:12px 0 4px}
+.daily-card p{font-size:14px;color:var(--mid);margin-bottom:20px}
+.daily-goals{text-align:left;margin:16px 0}
+.daily-goal{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;font-weight:700}
+.daily-goal .dg-icon{font-size:22px}
+.daily-goal .dg-check{margin-left:auto;width:24px;height:24px;border-radius:50%;border:3px solid var(--border);display:flex;align-items:center;justify-content:center}
+.daily-goal.done .dg-check{background:var(--green);border-color:var(--green-dark)}
+
+/* ===== LESSON ===== */
+.lesson-top{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--white);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:20}
+.l-close{font-size:20px;cursor:pointer;color:var(--gray);width:28px;display:flex;align-items:center;justify-content:center;padding:4px;border-radius:8px;transition:.2s}
+.l-close:hover{background:var(--bg)}
+.l-bar-wrap{flex:1;height:14px;background:var(--border);border-radius:8px;overflow:hidden}
+.l-bar-fill{height:100%;background:var(--green);border-radius:8px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.l-hearts{display:flex;gap:1px}
+.lh{font-size:16px;transition:.3s}
+.lh.lost{opacity:.15;transform:scale(.8)}
+
+.lesson-body{flex:1;display:flex;flex-direction:column;padding:28px 20px 16px;overflow-y:auto}
+.lb-prompt{font-size:22px;font-weight:900;text-align:center;line-height:1.35;margin-bottom:20px}
+.lb-hint{font-size:13px;color:var(--gray);text-align:center;margin-bottom:12px;font-weight:600}
+
+/* Cards */
+.card-row{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0 20px;flex-wrap:wrap}
+.ch{display:flex;gap:3px;padding:6px 8px;background:var(--white);border-radius:10px;box-shadow:var(--shadow),0 4px 12px rgba(0,0,0,.06)}
+.pc{
+  width:42px;height:60px;background:var(--white);border:2px solid #e0e0e0;border-radius:7px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;transition:.3s;
+}
+.pc .ps{font-size:12px;margin-top:0}
+.pc.red{color:#e74c3c}
+.pc.black{color:#1a1a2e}
+.pc.glow{border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg);transform:translateY(-3px)}
+.vs{font-size:18px;font-weight:900;color:var(--gray);padding:0 4px}
+
+/* Options */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{
+  padding:14px 18px;background:var(--white);border:2.5px solid var(--border);border-bottom:5px solid var(--border);
+  border-radius:14px;font-size:15px;font-weight:700;font-family:'Nunito';cursor:pointer;
+  transition:all .12s;color:var(--dark);text-align:left;
+}
+.opt:hover{border-color:#ccc}
+.opt:active{border-bottom-width:2px;transform:translateY(3px)}
+.opt.sel{border-color:var(--blue);background:var(--blue-bg);border-bottom-color:var(--blue-dark)}
+.opt.ok{border-color:var(--green);background:var(--green-bg);border-bottom-color:var(--green-dark);color:var(--green-dark)}
+.opt.no{border-color:var(--red);background:var(--red-bg);border-bottom-color:var(--red-dark);color:var(--red-dark);animation:shake .4s}
+.opt:disabled{cursor:default;pointer-events:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Feedback */
+.fb{
+  padding:14px 16px;border-radius:14px;margin-top:16px;display:none;
+  animation:slideUp .25s;
+}
+.fb.show{display:flex;align-items:flex-start;gap:10px}
+.fb.ok{background:var(--green-bg)}
+.fb.no{background:var(--red-bg)}
+.fb-icon{font-size:28px;flex-shrink:0}
+.fb-body h4{font-size:15px;font-weight:800;margin-bottom:2px}
+.fb-body p{font-size:12px;color:var(--mid);line-height:1.4}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* Bottom */
+.lesson-bottom{padding:12px 20px 16px;background:var(--white);border-top:2px solid var(--border);position:sticky;bottom:0}
+.abtn{
+  width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:800;
+  font-family:'Nunito';cursor:pointer;transition:.12s;text-transform:uppercase;letter-spacing:.8px;
+}
+.abtn:active{transform:translateY(2px)}
+.abtn.g{background:var(--green);color:#fff;border-bottom:5px solid var(--green-dark);box-shadow:0 4px 0 var(--green-dark)}
+.abtn.g:active{border-bottom-width:2px;box-shadow:0 2px 0 var(--green-dark)}
+.abtn.g:disabled{background:var(--gray);border-bottom-color:#999;box-shadow:0 4px 0 #999;cursor:default}
+.abtn.b{background:var(--blue);color:#fff;border-bottom:5px solid var(--blue-dark);box-shadow:0 4px 0 var(--blue-dark)}
+.abtn.r{background:var(--red);color:#fff;border-bottom:5px solid var(--red-dark);box-shadow:0 4px 0 var(--red-dark)}
+
+/* ===== COMPLETE ===== */
+.comp{align-items:center;justify-content:center;text-align:center;padding:32px 24px;background:var(--white)}
+.comp-emoji{font-size:80px;animation:compBounce .6s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes compBounce{0%{transform:scale(0) rotate(-20deg)}60%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+.comp-title{font-size:28px;font-weight:900;margin:12px 0 4px}
+.comp-sub{font-size:14px;color:var(--mid);margin-bottom:24px}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%;margin-bottom:24px}
+.comp-cell{background:var(--bg);padding:14px 8px;border-radius:14px;text-align:center}
+.comp-val{font-size:22px;font-weight:900}
+.comp-lbl{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px}
+.comp-bar{width:100%;height:14px;background:var(--border);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.comp-bar-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:8px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.comp-msg{font-size:13px;font-weight:700;color:var(--green-dark);margin-bottom:20px}
+
+/* ===== STREAK POPUP ===== */
+.streak-pop{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:200;display:none;text-align:center;animation:popIn .4s}
+.streak-pop.show{display:block}
+.streak-pop .sp-num{font-size:72px;font-weight:900;color:var(--orange);text-shadow:0 4px 0 var(--orange-dark)}
+.streak-pop .sp-label{font-size:16px;font-weight:800;color:var(--dark)}
+.sp-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199;display:none}
+.sp-bg.show{display:block}
+
+/* ===== PARTICLES ===== */
+.particle{position:fixed;pointer-events:none;z-index:300;font-size:16px;font-weight:900;animation:pUp .8s forwards}
+@keyframes pUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(.5)}}
+
+/* XP toast */
+.xp-toast{
+  position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:250;
+  background:var(--gold);color:var(--dark);padding:8px 20px;border-radius:20px;
+  font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.15);
+  display:none;animation:toastIn .3s;
+}
+.xp-toast.show{display:block}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 </style>
 </head>
 <body>
 
-<!-- LANDING -->
-<div id="landing" class="screen active landing">
-  <div class="land-mascot">🃏</div>
-  <div class="land-title">PokerLingo</div>
-  <div class="land-tagline">The free, fun way to learn poker</div>
-  <div class="land-features">
-    <div class="land-feat">
-      <div class="land-feat-icon">🎮</div>
-      <div><div class="land-feat-text">Game-like lessons</div><div class="land-feat-sub">5 minutes a day, actually fun</div></div>
-    </div>
-    <div class="land-feat">
-      <div class="land-feat-icon">🧠</div>
-      <div><div class="land-feat-text">AI-powered coaching</div><div class="land-feat-sub">Personalized to your level</div></div>
-    </div>
-    <div class="land-feat">
-      <div class="land-feat-icon">🏆</div>
-      <div><div class="land-feat-text">Stay motivated</div><div class="land-feat-sub">Streaks, leagues, and bragging rights</div></div>
+<div id="xpToast" class="xp-toast">+10 XP ⭐</div>
+
+<!-- ===== LANDING ===== -->
+<div id="landing" class="screen active">
+  <div class="landing-bg">
+    <div class="land-suits">♠ ♥ ♦ ♣</div>
+    <div class="land-mascot">🃏</div>
+    <h1 class="land-title">PokerLingo</h1>
+    <p class="land-tag">The free, fun way to learn poker</p>
+    <button class="abtn g land-cta" onclick="startApp()">GET STARTED</button>
+    <p class="land-or">Already have an account? <span style="color:var(--blue);cursor:pointer;font-weight:700">LOG IN</span></p>
+    <div class="land-stats">
+      <div class="land-stat"><b>100K+</b><span>Players</span></div>
+      <div class="land-stat"><b>4.9★</b><span>App Store</span></div>
+      <div class="land-stat"><b>500+</b><span>Drills</span></div>
     </div>
   </div>
-  <button class="action-btn green land-cta" onclick="startApp()">GET STARTED</button>
-  <p style="margin-top:16px;font-size:13px;color:var(--gray)">Already have an account? <span style="color:var(--blue);cursor:pointer;font-weight:700">LOG IN</span></p>
 </div>
 
-<!-- HOME / PATH MAP -->
+<!-- ===== DAILY GOAL POPUP ===== -->
+<div class="daily-overlay" id="dailyPop">
+  <div class="daily-card">
+    <div style="font-size:48px">🎯</div>
+    <h2>Daily Goal</h2>
+    <p>Complete 1 lesson today to keep your streak!</p>
+    <div class="daily-goals">
+      <div class="daily-goal"><span class="dg-icon">📖</span> Complete 1 lesson <span class="dg-check"></span></div>
+      <div class="daily-goal"><span class="dg-icon">⭐</span> Earn 30 XP <span class="dg-check"></span></div>
+      <div class="daily-goal"><span class="dg-icon">🔥</span> Keep your streak <span class="dg-check"></span></div>
+    </div>
+    <button class="abtn g" style="margin-top:8px" onclick="closeDaily()">LET'S GO!</button>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
 <div id="home" class="screen">
   <div class="top-bar">
-    <div class="top-bar-item"><span class="streak-flame">🔥</span> 0</div>
-    <div class="top-bar-item"><span class="gem-diamond">💎</span> 250</div>
-    <div class="top-bar-item"><span class="heart-icon">❤️</span> 5</div>
+    <div class="tb-item" onclick="showStreak()"><span class="tb-icon">🔥</span><span id="tbStreak">0</span></div>
+    <div class="tb-item"><span class="tb-icon">💎</span><span id="tbGems">250</span></div>
+    <div class="tb-item"><span class="tb-icon">❤️</span><span id="tbHearts">5</span></div>
   </div>
   
-  <div class="path-container">
-    <div class="path-section"><div class="path-section-title">🐟 Fish Level 1</div></div>
-    
-    <div class="path-nodes">
-      <!-- Node 1 - done -->
-      <div class="path-node">
-        <div class="node-circle green done" style="cursor:default">✓</div>
-        <div class="node-label">Card Values</div>
-      </div>
-      <div class="path-line done"></div>
+  <div class="map-scroll">
+    <div class="map-inner">
       
-      <!-- Node 2 - current -->
-      <div class="path-node" onclick="startLesson('hand-rankings')">
-        <div class="node-circle gold">🏆</div>
-        <div class="node-progress"><div class="node-progress-fill" style="width:0%"></div></div>
-        <div class="node-label">Hand Rankings</div>
-        <div class="node-crown">👑</div>
+      <div class="map-section">
+        <span class="map-section-icon">🐟</span>
+        <div class="map-section-label">Fish Level 1</div>
       </div>
-      <div class="path-line"></div>
       
-      <!-- Node 3 - locked -->
-      <div class="path-node" onclick="startLesson('pot-odds')">
-        <div class="node-circle blue">💰</div>
-        <div class="node-label">Pot Odds</div>
+      <div class="node" onclick="startLesson('card-values')">
+        <div class="n-circle green"><span class="check">✓</span><span class="star">⭐</span></div>
+        <div class="n-label">Card Values</div>
       </div>
-      <div class="path-line"></div>
+      <div class="connector"><div class="conn-line done"></div></div>
       
-      <!-- Node 4 -->
-      <div class="path-node">
-        <div class="node-circle gray">🔒</div>
-        <div class="node-label">Position Play</div>
+      <div class="node right" onclick="startLesson('hand-rankings')">
+        <div class="n-circle gold pop">🏆</div>
+        <div class="n-label">Hand Rankings</div>
+        <div class="n-sublabel">5 questions</div>
       </div>
-      <div class="path-line"></div>
+      <div class="connector"><div class="conn-line"></div></div>
       
-      <!-- Node 5 -->
-      <div class="path-node">
-        <div class="node-circle gray">🔒</div>
-        <div class="node-label">Betting Basics</div>
+      <div class="node left" onclick="startLesson('pot-odds')">
+        <div class="n-circle blue">💰</div>
+        <div class="n-label">Pot Odds</div>
+        <div class="n-sublabel">5 questions</div>
       </div>
-      <div class="path-line"></div>
+      <div class="connector"><div class="conn-line"></div></div>
       
-      <!-- Bonus -->
-      <div class="path-node">
-        <div class="node-circle purple">⭐</div>
-        <div class="node-label">Bonus: Bluffing</div>
+      <div class="node" onclick="startLesson('position')">
+        <div class="n-circle purple">🧭</div>
+        <div class="n-label">Position Play</div>
+        <div class="n-sublabel">5 questions</div>
       </div>
-    </div>
-
-    <div class="path-section" style="margin-top:24px"><div class="path-section-title">🦈 Shark Level 2</div></div>
-    <div class="path-nodes">
-      <div class="path-node"><div class="node-circle gray">🔒</div><div class="node-label">Range Reading</div></div>
-      <div class="path-line"></div>
-      <div class="path-node"><div class="node-circle gray">🔒</div><div class="node-label">GTO Basics</div></div>
-      <div class="path-line"></div>
-      <div class="path-node"><div class="node-circle gray">🔒</div><div class="node-label">Tournament Play</div></div>
+      <div class="connector"><div class="conn-line"></div></div>
+      
+      <div class="node right">
+        <div class="n-circle gray locked">🔒</div>
+        <div class="n-label">Betting Basics</div>
+      </div>
+      <div class="connector"><div class="conn-line"></div></div>
+      
+      <div class="node">
+        <div class="n-circle gray locked">🔒</div>
+        <div class="n-label">Bluffing 101</div>
+      </div>
+      
+      <div class="map-section" style="margin-top:32px">
+        <span class="map-section-icon">🦈</span>
+        <div class="map-section-label">Shark Level 2</div>
+      </div>
+      
+      <div class="node left">
+        <div class="n-circle gray locked">🔒</div>
+        <div class="n-label">Range Reading</div>
+      </div>
+      <div class="connector"><div class="conn-line"></div></div>
+      <div class="node right">
+        <div class="n-circle gray locked">🔒</div>
+        <div class="n-label">GTO Basics</div>
+      </div>
+      <div class="connector"><div class="conn-line"></div></div>
+      <div class="node">
+        <div class="n-circle gray locked">🔒</div>
+        <div class="n-label">Tournament ICM</div>
+      </div>
+      <div class="connector"><div class="conn-line"></div></div>
+      <div class="node left">
+        <div class="n-circle gray locked">🔒</div>
+        <div class="n-label">Exploitative Play</div>
+      </div>
+      
+      <div class="map-section" style="margin-top:32px">
+        <span class="map-section-icon">🐲</span>
+        <div class="map-section-label">Dragon Level 3</div>
+      </div>
+      <div class="node right">
+        <div class="n-circle gray locked">🔒</div>
+        <div class="n-label">Multi-way Pots</div>
+      </div>
+      <div class="connector"><div class="conn-line"></div></div>
+      <div class="node">
+        <div class="n-circle gray locked">🔒</div>
+        <div class="n-label">Advanced Bluffs</div>
+      </div>
     </div>
   </div>
   
   <div class="bottom-nav">
-    <div class="nav-btn active"><div class="nav-btn-icon">🏠</div><div class="nav-btn-label">Learn</div></div>
-    <div class="nav-btn"><div class="nav-btn-icon">📊</div><div class="nav-btn-label">Practice</div></div>
-    <div class="nav-btn"><div class="nav-btn-icon">🏆</div><div class="nav-btn-label">Rank</div></div>
-    <div class="nav-btn"><div class="nav-btn-icon">👤</div><div class="nav-btn-label">Profile</div></div>
+    <div class="nav-btn active"><div class="nav-icon">🏠</div><div class="nav-label">Learn</div></div>
+    <div class="nav-btn"><div class="nav-icon">🎯</div><div class="nav-label">Practice</div></div>
+    <div class="nav-btn"><div class="nav-icon">🏆</div><div class="nav-label">Rank</div></div>
+    <div class="nav-btn"><div class="nav-icon">👤</div><div class="nav-label">Profile</div></div>
   </div>
 </div>
 
-<!-- LESSON -->
+<!-- ===== LESSON ===== -->
 <div id="lesson" class="screen">
   <div class="lesson-top">
-    <div class="lesson-close" onclick="quitLesson()">✕</div>
-    <div class="lesson-bar-wrap"><div class="lesson-bar-fill" id="lessonBar"></div></div>
-    <div class="hearts" id="hearts"></div>
+    <div class="l-close" onclick="quitLesson()">✕</div>
+    <div class="l-bar-wrap"><div class="l-bar-fill" id="lBar"></div></div>
+    <div class="l-hearts" id="lHearts"></div>
   </div>
-  
-  <div class="lesson-body" id="lessonBody"></div>
-  
-  <div class="feedback-banner" id="feedbackBanner">
-    <div class="feedback-emoji" id="fbEmoji"></div>
-    <div class="feedback-text"><h3 id="fbTitle"></h3><p id="fbText"></p></div>
-  </div>
-  
+  <div class="lesson-body" id="lBody"></div>
+  <div class="fb" id="lFb"><div class="fb-icon" id="lFbI"></div><div class="fb-body"><h4 id="lFbT"></h4><p id="lFbP"></p></div></div>
   <div class="lesson-bottom">
-    <button class="action-btn green" id="checkBtn" disabled onclick="checkAnswer()">CHECK</button>
+    <button class="abtn g" id="lBtn" disabled onclick="onBtn()">CHECK</button>
   </div>
 </div>
 
-<!-- COMPLETE -->
-<div id="complete" class="screen complete-screen">
-  <div class="confetti" id="compEmoji">🎉</div>
-  <div class="comp-title" id="compTitle">Lesson Complete!</div>
-  <div class="comp-subtitle" id="compSub">You're getting better every day</div>
-  <div class="comp-stats">
-    <div class="comp-stat"><div class="comp-stat-val" id="compExp">0</div><div class="comp-stat-lbl">XP earned</div></div>
-    <div class="comp-stat"><div class="comp-stat-val" id="compAcc">0%</div><div class="comp-stat-lbl">Accuracy</div></div>
-    <div class="comp-stat"><div class="comp-stat-val" id="compTime">0s</div><div class="comp-stat-lbl">Time</div></div>
+<!-- ===== COMPLETE ===== -->
+<div id="complete" class="screen comp">
+  <div class="comp-emoji" id="cEmoji">🎉</div>
+  <div class="comp-title" id="cTitle">Lesson Complete!</div>
+  <div class="comp-sub" id="cSub">You're getting better every day</div>
+  <div class="comp-grid">
+    <div class="comp-cell"><div class="comp-val" style="color:var(--gold)" id="cXp">0</div><div class="comp-lbl">XP earned</div></div>
+    <div class="comp-cell"><div class="comp-val" style="color:var(--green)" id="cAcc">0%</div><div class="comp-lbl">Accuracy</div></div>
+    <div class="comp-cell"><div class="comp-val" style="color:var(--blue)" id="cTime">0s</div><div class="comp-lbl">Time</div></div>
   </div>
-  <button class="action-btn green" style="width:100%;max-width:360px" onclick="showScreen('home')">CONTINUE</button>
+  <div class="comp-bar"><div class="comp-bar-fill" id="cBar" style="width:0%"></div></div>
+  <div class="comp-msg" id="cMsg">🔥 New streak: 1 day!</div>
+  <button class="abtn g" style="max-width:360px" onclick="finishLesson()">CONTINUE</button>
+</div>
+
+<!-- Streak popup -->
+<div class="sp-bg" id="spBg" onclick="closeStreak()"></div>
+<div class="streak-pop" id="spPop">
+  <div style="font-size:48px;margin-bottom:8px">🔥</div>
+  <div class="sp-num" id="spNum">0</div>
+  <div class="sp-label">DAY STREAK</div>
 </div>
 
 <script>
-const S = { xp:0, hearts:5, streak:0, q:0, correct:0, selected:null, answered:false, start:0, lesson:null };
+const G={xp:0,hearts:5,streak:0,gems:250,q:0,correct:0,sel:null,done:false,t0:0,lesson:null,completed:{}};
 
-const LESSONS = {
-  'hand-rankings': [
-    {
-      prompt:'Which hand is stronger?',
-      display:'versus',
-      hands:[
-        [{v:'A',s:'♠',c:'black'},{v:'A',s:'♥',c:'red'},{v:'K',s:'♦',c:'red'},{v:'K',s:'♣',c:'black'},{v:'7',s:'♠',c:'black'}],
-        [{v:'K',s:'♠',c:'black'},{v:'K',s:'♥',c:'red'},{v:'Q',s:'♦',c:'red'},{v:'J',s:'♣',c:'black'},{v:'10',s:'♠',c:'black'}]
-      ],
-      handLabels:['Two Pair: Aces & Kings','Two Pair: Kings & Queens'],
-      options:['Two Pair: Aces & Kings','Two Pair: Kings & Queens'],
-      answer:0,
-      fbCorrect:'Two Aces beat Two Kings! Highest pair always decides.',
-      fbWrong:'Aces are higher than Kings — the highest pair wins!'
-    },
-    {
-      prompt:'What hand is this?',
-      display:'single',
-      hand:[{v:'5',s:'♥',c:'red'},{v:'6',s:'♥',c:'red'},{v:'7',s:'♥',c:'red'},{v:'8',s:'♥',c:'red'},{v:'9',s:'♥',c:'red'}],
-      options:['Flush','Straight','Straight Flush'],
-      answer:2,
-      fbCorrect:'Straight Flush! Same suit + consecutive cards. Extremely powerful.',
-      fbWrong:'This is both a straight AND a flush — that makes it a Straight Flush!'
-    },
-    {
-      prompt:'Which wins?',
-      display:'versus',
-      hands:[
-        [{v:'Q',s:'♠',c:'black'},{v:'Q',s:'♥',c:'red'},{v:'Q',s:'♦',c:'red'},{v:'3',s:'♣',c:'black'},{v:'8',s:'♠',c:'black'}],
-        [{v:'J',s:'♠',c:'black'},{v:'J',s:'♥',c:'red'},{v:'J',s:'♦',c:'red'},{v:'A',s:'♣',c:'black'},{v:'9',s:'♠',c:'black'}]
-      ],
-      handLabels:['Three Queens','Three Jacks'],
-      options:['Three Queens','Three Jacks'],
-      answer:0,
-      fbCorrect:'Three Queens beats Three Jacks — higher trips always wins.',
-      fbWrong:'Queens are higher than Jacks. Higher three-of-a-kind wins!'
-    },
-    {
-      prompt:'What beats a Full House?',
-      display:'none',
-      options:['Straight','Flush','Four of a Kind'],
-      answer:2,
-      fbCorrect:'Only Four of a Kind, Straight Flush, and Royal Flush beat a Full House!',
-      fbWrong:'A Full House loses to Four of a Kind. Remember the order!'
-    },
-    {
-      prompt:'What hand is this?',
-      display:'single',
-      hand:[{v:'A',s:'♠',c:'black'},{v:'K',s:'♠',c:'black'},{v:'Q',s:'♠',c:'black'},{v:'J',s:'♠',c:'black'},{v:'10',s:'♠',c:'black'}],
-      options:['Straight Flush','Royal Flush','Ace-High Flush'],
-      answer:1,
-      fbCorrect:'ROYAL FLUSH! The holy grail. You might play 30,000 hands before seeing one.',
-      fbWrong:'A-K-Q-J-10 of the same suit is a Royal Flush — the best hand in poker!'
-    }
-  ],
-  'pot-odds': [
-    {
-      prompt:'The pot is $100. Your opponent bets $50. What are your pot odds?',
-      display:'none',
-      options:['2 to 1','3 to 1','4 to 1'],
-      answer:1,
-      fbCorrect:'Pot is now $150, you need to call $50. That\'s 150:50 = 3:1.',
-      fbWrong:'$100 pot + $50 bet = $150. You call $50. Pot odds = 150:50 = 3:1.'
-    },
-    {
-      prompt:'You have a flush draw (9 outs). The pot odds are 3:1. Should you call?',
-      display:'none',
-      options:['Yes — the odds favor calling','No — fold and save your chips'],
-      answer:0,
-      fbCorrect:'9 outs ≈ 35% chance to hit. You need 25% for 3:1. Easy call!',
-      fbWrong:'With 9 outs you hit ~35% of the time. At 3:1 pot odds you only need 25%. Call!'
-    },
-    {
-      prompt:'You need to hit one of 4 outs. Roughly what % chance do you have on the next card?',
-      display:'none',
-      options:['~4%','~8%','~16%'],
-      answer:1,
-      fbCorrect:'Rule of 2: multiply outs by 2. 4 × 2 = ~8% per card.',
-      fbWrong:'Use the Rule of 2: outs × 2 = %. So 4 outs × 2 = ~8%.'
-    },
-    {
-      prompt:'Pot is $200. You need to call $100. What equity do you need to break even?',
-      display:'none',
-      options:['25%','33%','50%'],
-      answer:1,
-      fbCorrect:'Call $100 to win $300 total. 100/300 = 33%. You need 33% equity.',
-      fbWrong:'Risk $100 to win $300. 100/300 = 33% equity needed to break even.'
-    },
-    {
-      prompt:'True or False: If pot odds are better than your win probability, you should call.',
-      display:'none',
-      options:['True','False'],
-      answer:0,
-      fbCorrect:'Exactly! When the pot offers better odds than your chance of winning, calling is profitable long-term.',
-      fbWrong:'This IS true. If the pot is offering you better odds than your actual win chance, calling makes money over time.'
-    }
-  ]
+const L={
+'card-values':[
+  {p:'Welcome! In poker, cards are ranked by value. Which card is highest?',d:'none',
+  o:['King','Ace','Queen'],a:1,ok:'Ace is the highest card in poker!',no:'Ace beats everything — remember that!'},
+  {p:'Which suit is highest in poker?',d:'none',
+  o:['Spades ♠','Hearts ♥','All suits are equal'],a:2,ok:'Trick question! In poker, all suits have equal value.',no:'All four suits are equal in poker. No suit beats another!'},
+  {p:'Put these in order from LOWEST to HIGHEST:',d:'none',
+  o:['10 → J → Q → K','J → Q → K → 10','Q → J → K → 10'],a:0,ok:'10, Jack, Queen, King — ascending order!',no:'The order is: 2,3,4,5,6,7,8,9,10,J,Q,K,A'}
+],
+'hand-rankings':[
+  {p:'Which hand is stronger?',d:'vs',
+  h:[[{v:'A',s:'♠',c:'black'},{v:'A',s:'♥',c:'red'},{v:'K',s:'♦',c:'red'},{v:'K',s:'♣',c:'black'},{v:'7',s:'♠',c:'black'}],
+     [{v:'K',s:'♠',c:'black'},{v:'K',s:'♥',c:'red'},{v:'Q',s:'♦',c:'red'},{v:'J',s:'♣',c:'black'},{v:'10',s:'♠',c:'black'}]],
+  o:['Two Pair: Aces & Kings','Two Pair: Kings & Queens'],a:0,ok:'Aces beat Kings! Highest pair always decides two pair.',no:'Aces are higher than Kings — the highest pair wins!'},
+  {p:'What hand is this?',d:'1',
+  h:[{v:'5',s:'♥',c:'red'},{v:'6',s:'♥',c:'red'},{v:'7',s:'♥',c:'red'},{v:'8',s:'♥',c:'red'},{v:'9',s:'♥',c:'red'}],
+  o:['Flush','Straight','Straight Flush'],a:2,ok:'Straight Flush! Same suit + consecutive. Extremely powerful.',no:'Same suit AND consecutive = Straight Flush!'},
+  {p:'Which wins?',d:'vs',
+  h:[[{v:'Q',s:'♠',c:'black'},{v:'Q',s:'♥',c:'red'},{v:'Q',s:'♦',c:'red'},{v:'3',s:'♣',c:'black'},{v:'8',s:'♠',c:'black'}],
+     [{v:'J',s:'♠',c:'black'},{v:'J',s:'♥',c:'red'},{v:'J',s:'♦',c:'red'},{v:'A',s:'♣',c:'black'},{v:'9',s:'♠',c:'black'}]],
+  o:['Three Queens','Three Jacks'],a:0,ok:'Three Queens > Three Jacks. Higher trips wins.',no:'Queens outrank Jacks — higher three-of-a-kind wins!'},
+  {p:'What beats a Full House?',d:'none',
+  o:['Straight','Four of a Kind','Flush'],a:1,ok:'Only Four of a Kind, Straight Flush, and Royal Flush beat Full House!',no:'Full House loses to Four of a Kind. Memorize the order!'},
+  {p:'What hand is this?',d:'1',
+  h:[{v:'A',s:'♠',c:'black'},{v:'K',s:'♠',c:'black'},{v:'Q',s:'♠',c:'black'},{v:'J',s:'♠',c:'black'},{v:'10',s:'♠',c:'black'}],
+  o:['Straight Flush','Royal Flush','Ace-High Flush'],a:1,ok:'ROYAL FLUSH! The unicorn. You might see one in 30,000 hands.',no:'A-K-Q-J-10 same suit = Royal Flush. The best hand in poker!'}
+],
+'pot-odds':[
+  {p:'The pot is $100. Your opponent bets $50. What are your pot odds?',d:'none',
+  o:['2 to 1','3 to 1','4 to 1'],a:1,ok:'Pot=$150, call=$50 → 150:50 = 3:1.',no:'After the bet, pot is $150. You call $50. Odds = 150:50 = 3:1.'},
+  {p:'You have a flush draw (9 outs). Pot odds are 3:1. Should you call?',d:'none',
+  o:['Yes — odds favor calling','No — fold'],a:0,ok:'9 outs ≈ 35% chance. You only need 25% for 3:1. Easy call!',no:'9 outs = ~35% to hit. At 3:1 you need 25%. Profitable call!'},
+  {p:'You have 4 outs. Roughly what % to hit on the next card?',d:'none',
+  o:['~4%','~8%','~16%'],a:1,ok:'Rule of 2: outs × 2 = %. So 4 × 2 ≈ 8%.',no:'Quick math: multiply your outs by 2. 4 × 2 = ~8% per street.'},
+  {p:'Pot is $200, you must call $100. What equity do you need?',d:'none',
+  o:['25%','33%','50%'],a:1,ok:'Risk $100 to win $300 total. 100/300 = 33%.',no:'Total pot after your call = $300. You risk $100. Need 33%.'},
+  {p:'True or False: If pot odds > your win probability, call.',d:'none',
+  o:['True','False'],a:0,ok:'Exactly! Better pot odds than win chance = profitable long-term.',no:'This IS true. When the pot offers better odds, calling is correct.'}
+],
+'position':[
+  {p:'In poker, "position" means:',d:'none',
+  o:['Where you sit relative to the dealer','How much money you have','Your card suit'],a:0,
+  ok:'Position = your seat relative to the dealer button. It affects when you act.',
+  no:'Position is about seat order — acting last is a huge advantage!'},
+  {p:'Who has the best position at a 9-player table?',d:'none',
+  o:['UTG (first to act)','The Button (last to act)','Big Blind'],a:1,
+  ok:'The Button acts last — you see what everyone else does before deciding!',
+  no:'The Button is last to act post-flop. Information = power in poker.'},
+  {p:'Why is acting LAST an advantage?',d:'none',
+  o:['You get more cards','You see opponents\' actions first','The pot is bigger'],a:1,
+  ok:'More information = better decisions. Poker is an information game!',
+  no:'Acting last means you know if opponents checked, bet, or raised. Huge edge!'},
+  {p:'"UTG" stands for:',d:'none',
+  o:['Under the Gun','Up to Go','Ultimate Texas Gambler'],a:0,
+  ok:'UTG = Under the Gun. First to act preflop — worst position!',
+  no:'UTG = Under the Gun. You act first with zero information. Tough spot.'},
+  {p:'True or False: You should play MORE hands in late position.',d:'none',
+  o:['True','False'],a:0,
+  ok:'Late position = more info = wider range. Play more hands when you act last!',
+  no:'In late position you can play 40%+ of hands vs 10% from early position.'}
+]
 };
 
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  if(id==='home') updateHome();
 }
 
-function startApp(){ showScreen('home'); }
+function startApp(){
+  showScreen('home');
+  setTimeout(()=>document.getElementById('dailyPop').classList.add('show'),600);
+}
+function closeDaily(){document.getElementById('dailyPop').classList.remove('show')}
 
-function updateHome(){}
+function showStreak(){
+  document.getElementById('spBg').classList.add('show');
+  document.getElementById('spPop').classList.add('show');
+  document.getElementById('spNum').textContent=G.streak;
+}
+function closeStreak(){
+  document.getElementById('spBg').classList.remove('show');
+  document.getElementById('spPop').classList.remove('show');
+}
 
-function renderHearts(){
-  let h='';
-  for(let i=0;i<5;i++) h+=`<span class="heart${i>=S.hearts?' lost':''}">❤️</span>`;
-  document.getElementById('hearts').innerHTML=h;
+function renderHearts(n){
+  let h='';for(let i=0;i<5;i++)h+=`<span class="lh${i>=n?' lost':''}">❤️</span>`;
+  document.getElementById('lHearts').innerHTML=h;
 }
 
 function startLesson(id){
-  S.lesson=id; S.q=0; S.correct=0; S.hearts=5; S.selected=null; S.answered=false; S.start=Date.now();
+  if(!L[id])return;
+  G.lesson=id;G.q=0;G.correct=0;G.hearts=5;G.sel=null;G.done=false;G.t0=Date.now();
   showScreen('lesson');
-  renderHearts();
+  renderHearts(5);
   loadQ();
 }
 
+function cardHTML(c,glow){
+  return `<div class="pc ${c.c}${glow?' glow':''}">${c.v}<span class="ps">${c.s}</span></div>`;
+}
+function handHTML(h){return h.map(c=>cardHTML(c)).join('')}
+
 function loadQ(){
-  const qs=LESSONS[S.lesson], q=qs[S.q];
-  S.selected=null; S.answered=false;
+  const qs=L[G.lesson],q=qs[G.q];
+  G.sel=null;G.done=false;
+  document.getElementById('lBar').style.width=(G.q/qs.length*100)+'%';
+  document.getElementById('lFb').className='fb';
   
-  // Progress bar
-  document.getElementById('lessonBar').style.width=((S.q)/qs.length*100)+'%';
+  let html=`<div class="lb-prompt">${q.p}</div>`;
   
-  // Hide feedback
-  document.getElementById('feedbackBanner').className='feedback-banner';
-  
-  // Build body
-  let html=`<div class="lesson-prompt">${q.prompt}</div>`;
-  
-  if(q.display==='versus'){
-    html+='<div class="card-display">';
-    html+='<div class="card-hand">';
-    q.hands[0].forEach(c=>html+=`<div class="playing-card ${c.c}">${c.v}<span class="card-suit">${c.s}</span></div>`);
-    html+='</div><div class="vs-text">VS</div><div class="card-hand">';
-    q.hands[1].forEach(c=>html+=`<div class="playing-card ${c.c}">${c.v}<span class="card-suit">${c.s}</span></div>`);
-    html+='</div></div>';
-  } else if(q.display==='single'){
-    html+='<div class="card-display"><div class="card-hand">';
-    q.hand.forEach(c=>html+=`<div class="playing-card ${c.c}">${c.v}<span class="card-suit">${c.s}</span></div>`);
-    html+='</div></div>';
+  if(q.d==='vs'){
+    html+='<div class="card-row">';
+    html+=`<div class="ch">${handHTML(q.h[0])}</div>`;
+    html+='<div class="vs">VS</div>';
+    html+=`<div class="ch">${handHTML(q.h[1])}</div>`;
+    html+='</div>';
+  }else if(q.d==='1'){
+    html+=`<div class="card-row"><div class="ch">${handHTML(q.h)}</div></div>`;
   }
   
-  html+='<div class="answer-options">';
-  q.options.forEach((opt,i)=>html+=`<button class="answer-btn" id="opt${i}" onclick="selectOpt(${i})">${opt}</button>`);
+  html+='<div class="opts">';
+  q.o.forEach((opt,i)=>html+=`<button class="opt" id="o${i}" onclick="selOpt(${i})">${opt}</button>`);
   html+='</div>';
   
-  document.getElementById('lessonBody').innerHTML=html;
-  document.getElementById('checkBtn').disabled=true;
-  document.getElementById('checkBtn').textContent='CHECK';
-  document.getElementById('checkBtn').className='action-btn green';
+  document.getElementById('lBody').innerHTML=html;
+  const btn=document.getElementById('lBtn');
+  btn.disabled=true;btn.textContent='CHECK';btn.className='abtn g';
 }
 
-function selectOpt(i){
-  if(S.answered)return;
-  S.selected=i;
-  document.querySelectorAll('.answer-btn').forEach((b,idx)=>{
-    b.className='answer-btn'+(idx===i?' selected':'');
-  });
-  document.getElementById('checkBtn').disabled=false;
+function selOpt(i){
+  if(G.done)return;
+  G.sel=i;
+  document.querySelectorAll('.opt').forEach((b,j)=>b.className='opt'+(j===i?' sel':''));
+  document.getElementById('lBtn').disabled=false;
 }
 
-function checkAnswer(){
-  if(S.answered){
-    nextQ(); return;
-  }
-  if(S.selected===null) return;
+function onBtn(){
+  if(G.done){nextQ();return}
+  if(G.sel===null)return;
+  G.done=true;
+  const qs=L[G.lesson],q=qs[G.q];
+  const ok=G.sel===q.a;
+  if(ok)G.correct++;else G.hearts=Math.max(0,G.hearts-1);
+  renderHearts(G.hearts);
   
-  S.answered=true;
-  const qs=LESSONS[S.lesson], q=qs[S.q];
-  const correct=S.selected===q.answer;
-  if(correct) S.correct++;
-  else S.hearts=Math.max(0,S.hearts-1);
+  document.getElementById('o'+q.a).className='opt ok';
+  if(!ok)document.getElementById('o'+G.sel).className='opt no';
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
   
-  renderHearts();
+  const fb=document.getElementById('lFb');
+  fb.className='fb show '+(ok?'ok':'no');
+  document.getElementById('lFbI').textContent=ok?'✅':'❌';
+  document.getElementById('lFbT').textContent=ok?'Correct!':'Incorrect';
+  document.getElementById('lFbP').textContent=ok?q.ok:q.no;
   
-  // Color options
-  document.getElementById('opt'+q.answer).className='answer-btn correct';
-  if(!correct) document.getElementById('opt'+S.selected).className='answer-btn wrong';
-  document.querySelectorAll('.answer-btn').forEach(b=>b.disabled=true);
+  if(ok)spawnXP();
   
-  // Feedback banner
-  const fb=document.getElementById('feedbackBanner');
-  fb.className='feedback-banner show '+(correct?'correct':'wrong');
-  document.getElementById('fbEmoji').textContent=correct?'✅':'❌';
-  document.getElementById('fbTitle').textContent=correct?'Correct!':'Incorrect';
-  document.getElementById('fbText').textContent=correct?q.fbCorrect:q.fbWrong;
-  
-  // Update button
-  const btn=document.getElementById('checkBtn');
-  btn.textContent='CONTINUE';
-  btn.className='action-btn '+(correct?'green':'red');
-  btn.disabled=false;
-  
-  // Update progress
-  document.getElementById('lessonBar').style.width=((S.q+1)/qs.length*100)+'%';
+  document.getElementById('lBar').style.width=((G.q+1)/qs.length*100)+'%';
+  const btn=document.getElementById('lBtn');
+  btn.textContent='CONTINUE';btn.className='abtn '+(ok?'g':'r');btn.disabled=false;
 }
 
 function nextQ(){
-  S.q++;
-  if(S.q>=LESSONS[S.lesson].length||S.hearts<=0){
-    showComplete(); return;
-  }
+  G.q++;
+  if(G.q>=L[G.lesson].length||G.hearts<=0){showComp();return}
   loadQ();
 }
 
-function quitLesson(){
-  if(confirm('Quit lesson? Progress will be lost.')) showScreen('home');
+function quitLesson(){showScreen('home')}
+
+function spawnXP(){
+  for(let i=0;i<4;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.textContent='+'+10;p.style.color='#ffc800';
+    p.style.left=(35+Math.random()*30)+'%';p.style.top='40%';
+    document.body.appendChild(p);setTimeout(()=>p.remove(),800);
+  }
 }
 
-function showComplete(){
-  const total=LESSONS[S.lesson].length;
-  const xp=S.correct*10;
-  S.xp+=xp;
-  const acc=Math.round(S.correct/total*100);
-  const time=Math.round((Date.now()-S.start)/1000);
+function showXPToast(n){
+  const t=document.getElementById('xpToast');
+  t.textContent=`+${n} XP ⭐`;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1500);
+}
+
+function showComp(){
+  const total=L[G.lesson].length,xp=G.correct*10;
+  G.xp+=xp;G.streak++;
+  G.completed[G.lesson]=true;
+  const acc=Math.round(G.correct/total*100);
+  const time=Math.round((Date.now()-G.t0)/1000);
   
-  document.getElementById('compEmoji').textContent=S.hearts===0?'💪':'🎉';
-  document.getElementById('compTitle').textContent=S.hearts===0?'Keep Practicing!':'Lesson Complete!';
-  document.getElementById('compSub').textContent=S.hearts===0?'You\'ll get it next time':'You\'re getting better every day';
-  document.getElementById('compExp').textContent=xp;
-  document.getElementById('compAcc').textContent=acc+'%';
-  document.getElementById('compTime').textContent=time+'s';
+  const perfect=acc===100;
+  document.getElementById('cEmoji').textContent=G.hearts===0?'💪':perfect?'🌟':'🎉';
+  document.getElementById('cTitle').textContent=G.hearts===0?'Keep Practicing!':perfect?'PERFECT!':'Lesson Complete!';
+  document.getElementById('cSub').textContent=G.hearts===0?'You\'ll get it next time':perfect?'Every answer correct — you\'re a natural!':'You\'re getting better every day';
+  document.getElementById('cXp').textContent=xp;
+  document.getElementById('cAcc').textContent=acc+'%';
+  document.getElementById('cTime').textContent=time+'s';
+  document.getElementById('cMsg').textContent=`🔥 Streak: ${G.streak} day${G.streak!==1?'s':''}!`;
   
   showScreen('complete');
+  setTimeout(()=>{document.getElementById('cBar').style.width=acc+'%'},300);
+  showXPToast(xp);
 }
+
+function finishLesson(){showScreen('home')}
 </script>
 </body>
 </html>
